@@ -1,0 +1,144 @@
+Step 0: (Overview)
+    - A Vending machine is something that, it will have a few products listed in a machine. And customer
+      can select a product, pay for it and the machine dispenses the product...
+
+Step 1:
+    - Entity or Software System.
+    - Here I would like to design an entity based system, for now. Generally, vending machines are standalone
+      and have its own individual software
+
+Step 2: (Persistence)
+    - Connect to DB, In memory persistence
+    - I would like to go with in memory persistence.
+
+Step 3: (Input from user)
+    - Hardcoded, console, APIs
+    - As I am building an entity bases design, I would like to hardcode the inputs, which way it is simpler
+      for us to test the implementation too...
+
+Step 4: (Requirements gathering)
+    - Customer should be able to select the item
+    - Customer should be able to pay for the item, by using coins and notes
+    - Vending machine should dispense the product.
+    - Vending machine should return the balance amount if any.
+    - If no sufficient funds, the machine should return all the money.
+    - Vending machine also should handle if product is not available
+    - Vending machine should be restock-able
+
+
+Entities: (Iteration 1)
+
+VendingMachine {
+    List<Slots> slots;
+    List<SelectedItem> selectedItems;
+    List<DenominationStock> denominationStock;
+    VendingMachineState state;
+}
+
+Slot {
+    String number;
+    Item item;
+    int quantity;
+}
+
+Item {
+    String code;
+    String name;
+    int price;
+}
+
+SelectedItem {
+    Slot slot;
+    int count;
+}
+
+DenominationStock {
+    Denomination denomination;
+    int count;
+}
+
+Denomination {
+    ONE,
+    TWO,
+    FIVE,
+    TEN,
+    TWENTY,
+    FIFTY,
+    HUNDRED,
+    TWO_HUNDRED,
+    FIVE_HUNDRED,
+}
+
+Entities: (Iteration 2)
+
+VendingMachine {
+    ItemInventory itemInventory;    ---> Change 1
+    CashInventory cashInventory;    ---> Change 2
+    List<SelectedItem> selectedItems;
+    VendingMachineState state;
+}
+
+ItemInventory {
+    List<Slot> slots;
+}
+CastInventory {
+    Map<Denomination, Integer> denominationStock;
+}
+
+Change 1: As we have separated the List<Slot> slots from vending machine, now we can abstract out slot based methods to itemInventory class.
+Change 2: The same for List<DenominationStock> denominationStocks;
+
+Slot {
+    String number;
+    Item item;
+    int quantity;
+}
+
+Item {
+    String code;
+    String name;
+    int price;
+}
+
+SelectedItem {
+    Slot slot;
+    int count;
+}
+
+DenominationStock {
+    Denomination denomination;
+    int count;
+}
+
+
+public enum Denomination {  ---> Change 3
+
+    // 1. Define the enum instances, calling the constructor for each
+    ONE(1),
+    TWO(2),
+    FIVE(5),
+    TEN(10),
+    TWENTY(20),
+    FIFTY(50),
+    HUNDRED(100),
+    TWO_HUNDRED(200),
+    FIVE_HUNDRED(500); // Semicolon is required here to separate the instances from other class members
+
+    // 2. Add the private field to store the number
+    private final int value;
+
+    // 3. Add a constructor to set the value
+    // (Enum constructors are implicitly private)
+    Denomination(int value) {
+        this.value = value;
+    }
+
+    // 4. Add a public getter to access the value
+    public int getValue() {
+        return value;
+    }
+}
+
+VendingMachineState {
+    private
+}
